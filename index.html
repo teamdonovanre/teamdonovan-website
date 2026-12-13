@@ -272,53 +272,64 @@
                 </form>
 
                 <script>
-                document.addEventListener("DOMContentLoaded", function() {
-                    const form = document.getElementById("contact-form");
-                    if (!form) return;
+document.addEventListener("DOMContentLoaded", function() {
+    const form = document.getElementById("contact-form");
+    if (!form) return;
 
-                    const loadTime = Date.now();
-                    let humanInteracted = false;
+    const loadTime = Date.now();
+    let humanInteracted = false;
 
-                    // 1. Inject Web3Forms endpoint ONLY after real human interaction
-                    const unlockForm = () => {
-                        if (humanInteracted) return;
-                        humanInteracted = true;
-                        const endpoint = ["https://api.web3forms.com/", "submit"].join("");
-                        form.setAttribute("action", endpoint);
-                    };
+    // 1. Inject Web3Forms endpoint ONLY after real human interaction
+    const unlockForm = () => {
+        if (humanInteracted) return;
+        humanInteracted = true;
+        const endpoint = ["https://api.web3forms.com/", "submit"].join("");
+        form.setAttribute("action", endpoint);
+    };
 
-                    ["mousemove", "touchstart", "keydown", "scroll"].forEach(evt => {
-                        window.addEventListener(evt, unlockForm, { once: true, passive: true });
-                    });
+    ["mousemove", "touchstart", "keydown", "scroll"].forEach(evt => {
+        window.addEventListener(evt, unlockForm, { once: true, passive: true });
+    });
 
-                    // 2. Speed trap + Link/Keyword spam filter on submit
-                    form.addEventListener("submit", function(e) {
-                        unlockForm();
-                        const elapsedSeconds = (Date.now() - loadTime) / 1000;
-                        const message = form.querySelector("textarea[name='Message']").value.toLowerCase();
+    // 2. Make pressing Enter inside the Message box submit the form (Shift+Enter adds a new line)
+    const messageBox = form.querySelector("textarea[name='Message']");
+    if (messageBox) {
+        messageBox.addEventListener("keydown", function(e) {
+            if (e.key === "Enter" && !e.shiftKey) {
+                e.preventDefault();
+                form.requestSubmit();
+            }
+        });
+    }
 
-                        // Block instant automated submissions (< 3 seconds)
-                        if (elapsedSeconds < 3) {
-                            e.preventDefault();
-                            return;
-                        }
+    // 3. Speed trap + Link/Keyword spam filter on submit
+    form.addEventListener("submit", function(e) {
+        unlockForm();
+        const elapsedSeconds = (Date.now() - loadTime) / 1000;
+        const message = messageBox ? messageBox.value.toLowerCase() : "";
 
-                        // Block URLs
-                        if (message.includes("http://") || message.includes("https://") || message.includes("www.")) {
-                            e.preventDefault();
-                            alert("For security reasons, please remove website links from your message before submitting.");
-                            return;
-                        }
+        // Block instant automated submissions (< 3 seconds)
+        if (elapsedSeconds < 3) {
+            e.preventDefault();
+            return;
+        }
 
-                        // Block common solicitor spam keywords
-                        const spamWords = ["seo", "backlinks", "crypto", "bitcoin", "casino", "domain authority", "rank #1"];
-                        if (spamWords.some(word => message.includes(word))) {
-                            e.preventDefault();
-                            return;
-                        }
-                    });
-                });
-                </script>
+        // Block URLs
+        if (message.includes("http://") || message.includes("https://") || message.includes("www.")) {
+            e.preventDefault();
+            alert("For security reasons, please remove website links from your message before submitting.");
+            return;
+        }
+
+        // Block common solicitor spam keywords
+        const spamWords = ["seo", "backlinks", "crypto", "bitcoin", "casino", "domain authority", "rank #1"];
+        if (spamWords.some(word => message.includes(word))) {
+            e.preventDefault();
+            return;
+        }
+    });
+});
+</script>
             </div>
         </div>
     </section>
