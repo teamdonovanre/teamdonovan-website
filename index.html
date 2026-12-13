@@ -216,55 +216,100 @@
 
             <!-- Right: Submission Form -->
             <div class="bg-white p-8 rounded-2xl border border-slate-200 shadow-xl shadow-slate-200/50">
-                <form action="https://formsubmit.co/8d44bd1038cdf71d9b1d653ae9f9e89c" method="POST" class="space-y-5">
-                    
-                    <!-- Hidden settings for FormSubmit -->
-                    <input type="hidden" name="_subject" value="New Lead from TeamDonovan.net!">
-                    <input type="hidden" name="_captcha" value="false">
-                    <input type="hidden" name="_next" value="https://teamdonovan.net/success.html">
+                <form id="contact-form" method="POST" class="space-y-5">
+    
+    <!-- Hidden settings for FormSubmit -->
+    <input type="hidden" name="_subject" value="New Lead from TeamDonovan.net!">
+    <input type="hidden" name="_captcha" value="true">
+    <input type="hidden" name="_next" value="https://teamdonovan.net/success.html">
+    <input type="hidden" name="_blacklist" value="SEO, backlinks, crypto, bitcoin, whatsapp, casino, ranking, domain authority, web design">
 
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                        <div>
-                            <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-2">First Name</label>
-                            <input type="text" name="First Name" required class="w-full px-4 py-3 rounded-lg border border-slate-200 focus:border-amber-500 focus:ring-1 focus:ring-amber-500 outline-none transition bg-slate-50">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-2">Last Name</label>
-                            <input type="text" name="Last Name" required class="w-full px-4 py-3 rounded-lg border border-slate-200 focus:border-amber-500 focus:ring-1 focus:ring-amber-500 outline-none transition bg-slate-50">
-                        </div>
-                    </div>
-                    
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-2">Email Address</label>
-                        <input type="email" name="Email" required class="w-full px-4 py-3 rounded-lg border border-slate-200 focus:border-amber-500 focus:ring-1 focus:ring-amber-500 outline-none transition bg-slate-50">
-                    </div>
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+        <div>
+            <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-2">First Name</label>
+            <input type="text" name="First Name" required class="w-full px-4 py-3 rounded-lg border border-slate-200 focus:border-amber-500 focus:ring-1 focus:ring-amber-500 outline-none transition bg-slate-50">
+        </div>
+        <div>
+            <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-2">Last Name</label>
+            <input type="text" name="Last Name" required class="w-full px-4 py-3 rounded-lg border border-slate-200 focus:border-amber-500 focus:ring-1 focus:ring-amber-500 outline-none transition bg-slate-50">
+        </div>
+    </div>
+    
+    <div>
+        <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-2">Email Address</label>
+        <input type="email" name="Email" required class="w-full px-4 py-3 rounded-lg border border-slate-200 focus:border-amber-500 focus:ring-1 focus:ring-amber-500 outline-none transition bg-slate-50">
+    </div>
 
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-2">Phone Number</label>
-                        <input type="tel" name="Phone" class="w-full px-4 py-3 rounded-lg border border-slate-200 focus:border-amber-500 focus:ring-1 focus:ring-amber-500 outline-none transition bg-slate-50">
-                        <input type="text" name="_honey" style="display:none">
-                    </div>
+    <div>
+        <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-2">Phone Number</label>
+        <input type="tel" name="Phone" class="w-full px-4 py-3 rounded-lg border border-slate-200 focus:border-amber-500 focus:ring-1 focus:ring-amber-500 outline-none transition bg-slate-50">
+        <!-- Upgraded Off-Screen Honeypot -->
+        <div style="position: absolute; left: -5000px;" aria-hidden="true">
+            <input type="text" name="_honey" tabindex="-1" autocomplete="off">
+        </div>
+    </div>
 
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-2">How can we help you?</label>
-                        <select id="service-interest" name="Service Interest" class="w-full px-4 py-3 rounded-lg border border-slate-200 focus:border-amber-500 focus:ring-1 focus:ring-amber-500 outline-none transition bg-slate-50 text-slate-700">
-                            <option value="General Inquiry">General Inquiry</option>
-                            <option value="Buying or Selling a Home">Buying or Selling a Home</option>
-                            <option value="Property Management">Property Management (PMI Beltline)</option>
-                            <option value="As-Is Quick Sale (Cash Offer)">As-Is Quick Sale (Cash Offer)</option>
-                            <option value="Estate/Probate Services">Estate/Probate Services</option>
-                        </select>
-                    </div>
+    <div>
+        <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-2">How can we help you?</label>
+        <select id="service-interest" name="Service Interest" class="w-full px-4 py-3 rounded-lg border border-slate-200 focus:border-amber-500 focus:ring-1 focus:ring-amber-500 outline-none transition bg-slate-50 text-slate-700">
+            <option value="General Inquiry">General Inquiry</option>
+            <option value="Buying or Selling a Home">Buying or Selling a Home</option>
+            <option value="Property Management">Property Management (PMI Beltline)</option>
+            <option value="As-Is Quick Sale (Cash Offer)">As-Is Quick Sale (Cash Offer)</option>
+            <option value="Estate/Probate Services">Estate/Probate Services</option>
+        </select>
+    </div>
 
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-2">Message or Property Address</label>
-                        <textarea name="Message" rows="3" placeholder="Tell us a little bit about your property or timeline..." class="w-full px-4 py-3 rounded-lg border border-slate-200 focus:border-amber-500 focus:ring-1 focus:ring-amber-500 outline-none transition bg-slate-50"></textarea>
-                    </div>
+    <div>
+        <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-2">Message or Property Address</label>
+        <textarea name="Message" rows="3" placeholder="Tell us a little bit about your property or timeline..." class="w-full px-4 py-3 rounded-lg border border-slate-200 focus:border-amber-500 focus:ring-1 focus:ring-amber-500 outline-none transition bg-slate-50"></textarea>
+    </div>
 
-                    <button type="submit" class="w-full bg-slate-900 hover:bg-amber-500 text-white hover:text-slate-900 font-bold py-4 rounded-lg transition shadow-lg mt-2">
-                        Send Message
-                    </button>
-                </form>
+    <button type="submit" class="w-full bg-slate-900 hover:bg-amber-500 text-white hover:text-slate-900 font-bold py-4 rounded-lg transition shadow-lg mt-2">
+        Send Message
+    </button>
+</form>
+
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+    const form = document.getElementById("contact-form");
+    if (!form) return;
+
+    const loadTime = Date.now();
+    let humanInteracted = false;
+
+    // 1. Inject the FormSubmit endpoint ONLY after real human interaction
+    const unlockForm = () => {
+        if (humanInteracted) return;
+        humanInteracted = true;
+        const endpoint = ["https://formsubmit.co/", "8d44bd1038cdf71d9b1d653ae9f9e89c"].join("");
+        form.setAttribute("action", endpoint);
+    };
+
+    ["mousemove", "touchstart", "keydown", "scroll"].forEach(evt => {
+        window.addEventListener(evt, unlockForm, { once: true, passive: true });
+    });
+
+    // 2. Validate speed and block URL spam on submit
+    form.addEventListener("submit", function(e) {
+        unlockForm();
+        const elapsedSeconds = (Date.now() - loadTime) / 1000;
+        const message = form.querySelector("textarea[name='Message']").value.toLowerCase();
+
+        // Block instant bot submissions (< 3 seconds)
+        if (elapsedSeconds < 3) {
+            e.preventDefault();
+            return;
+        }
+
+        // Block spam messages containing website URLs
+        if (message.includes("http://") || message.includes("https://") || message.includes("www.")) {
+            e.preventDefault();
+            alert("For security reasons, please remove website links from your message before submitting.");
+        }
+    });
+});
+</script>
             </div>
         </div>
     </section>
