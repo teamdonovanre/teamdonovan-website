@@ -266,70 +266,131 @@
                         <textarea name="Message" rows="3" placeholder="Tell us a little bit about your property or timeline..." class="w-full px-4 py-3 rounded-lg border border-slate-200 focus:border-amber-500 focus:ring-1 focus:ring-amber-500 outline-none transition bg-slate-50"></textarea>
                     </div>
 
-                    <button type="submit" class="w-full bg-slate-900 hover:bg-amber-500 text-white hover:text-slate-900 font-bold py-4 rounded-lg transition shadow-lg mt-2">
+                    <button id="submit-btn" type="submit" class="w-full bg-slate-900 hover:bg-amber-500 text-white hover:text-slate-900 font-bold py-4 rounded-lg transition shadow-lg mt-2 disabled:opacity-60 disabled:cursor-not-allowed">
                         Send Message
                     </button>
                 </form>
 
                 <script>
-document.addEventListener("DOMContentLoaded", function() {
-    const form = document.getElementById("contact-form");
-    if (!form) return;
-
-    const loadTime = Date.now();
-    let humanInteracted = false;
-
-    // 1. Inject Web3Forms endpoint ONLY after real human interaction
-    const unlockForm = () => {
-        if (humanInteracted) return;
-        humanInteracted = true;
-        const endpoint = ["https://api.web3forms.com/", "submit"].join("");
-        form.setAttribute("action", endpoint);
-    };
-
-    ["mousemove", "touchstart", "keydown", "scroll"].forEach(evt => {
-        window.addEventListener(evt, unlockForm, { once: true, passive: true });
-    });
-
-    // 2. Make pressing Enter inside the Message box submit the form (Shift+Enter adds a new line)
-    const messageBox = form.querySelector("textarea[name='Message']");
-    if (messageBox) {
-        messageBox.addEventListener("keydown", function(e) {
-            if (e.key === "Enter" && !e.shiftKey) {
-                e.preventDefault();
-                form.requestSubmit();
-            }
-        });
-    }
-
-    // 3. Speed trap + Link/Keyword spam filter on submit
-    form.addEventListener("submit", function(e) {
-        unlockForm();
-        const elapsedSeconds = (Date.now() - loadTime) / 1000;
-        const message = messageBox ? messageBox.value.toLowerCase() : "";
-
-        // Block instant automated submissions (< 3 seconds)
-        if (elapsedSeconds < 3) {
-            e.preventDefault();
-            return;
-        }
-
-        // Block URLs
-        if (message.includes("http://") || message.includes("https://") || message.includes("www.")) {
-            e.preventDefault();
-            alert("For security reasons, please remove website links from your message before submitting.");
-            return;
-        }
-
-        // Block common solicitor spam keywords
-        const spamWords = ["seo", "backlinks", "crypto", "bitcoin", "casino", "domain authority", "rank #1"];
-        if (spamWords.some(word => message.includes(word))) {
-            e.preventDefault();
-            return;
-        }
-    });
-});
-</script>
+                document.addEventListener("DOMContentLoaded", function() {
+                    const form = document.getElementById("contact-form");
+                    if (!form) return;
+                
+                    const loadTime = Date.now();
+                    let humanInteracted = false;
+                    let isSubmitting = false;
+                
+                    const submitBtn = form.querySelector("#submit-btn") || form.querySelector("button[type='submit']");
+                    const defaultBtnText = submitBtn ? submitBtn.textContent.trim() : "Send Message";
+                
+                    // Create a subtle status message element right below the submit button
+                    const statusMsg = document.createElement("p");
+                    statusMsg.className = "text-xs text-slate-500 text-center mt-2 min-h-[1rem] transition";
+                    statusMsg.setAttribute("aria-live", "polite");
+                    if (submitBtn && submitBtn.parentNode) {
+                        submitBtn.parentNode.appendChild(statusMsg);
+                    }
+                
+                    const setStatus = (text, isError = false) => {
+                        statusMsg.textContent = text;
+                        statusMsg.className = isError
+                            ? "text-xs text-amber-700 font-medium text-center mt-2 min-h-[1rem] transition"
+                            : "text-xs text-slate-500 text-center mt-2 min-h-[1rem] transition";
+                    };
+                
+                    const resetButton = () => {
+                        isSubmitting = false;
+                        if (submitBtn) {
+                            submitBtn.disabled = false;
+                            submitBtn.textContent = defaultBtnText;
+                        }
+                    };
+                
+                    // 1. Inject Web3Forms endpoint ONLY after real human interaction
+                    const unlockForm = () => {
+                        if (humanInteracted) return;
+                        humanInteracted = true;
+                        const endpoint = ["https://api.web3forms.com/", "submit"].join("");
+                        form.setAttribute("action", endpoint);
+                    };
+                
+                    ["mousemove", "touchstart", "keydown", "scroll"].forEach(evt => {
+                        window.addEventListener(evt, unlockForm, { once: true, passive: true });
+                    });
+                
+                    // Clear status feedback as soon as the user keeps typing or adjusting fields
+                    form.addEventListener("input", () => {
+                        if (!isSubmitting && statusMsg.textContent) {
+                            setStatus("");
+                        }
+                    });
+                
+                    // 2. Make pressing Enter inside the Message box submit the form (Shift+Enter adds a new line)
+                    const messageBox = form.querySelector("textarea[name='Message']");
+                    if (messageBox) {
+                        messageBox.addEventListener("keydown", function(e) {
+                            if (e.key === "Enter" && !e.shiftKey) {
+                                e.preventDefault();
+                                if (!isSubmitting) {
+                                    form.requestSubmit();
+                                }
+                            }
+                        });
+                    }
+                
+                    // 3. Guard against double-submits, fast bot submits, and spam links/keywords
+                    form.addEventListener("submit", function(e) {
+                        if (isSubmitting) {
+                            e.preventDefault();
+                            return;
+                        }
+                
+                        unlockForm();
+                        const elapsedSeconds = (Date.now() - loadTime) / 1000;
+                        const message = messageBox ? messageBox.value.toLowerCase() : "";
+                
+                        // Block instant submissions (< 3 seconds) with a friendly nudge
+                        if (elapsedSeconds < 3) {
+                            e.preventDefault();
+                            setStatus("Please take a moment to review your message before sending.", true);
+                            return;
+                        }
+                
+                        // Block URLs
+                        if (message.includes("http://") || message.includes("https://") || message.includes("www.")) {
+                            e.preventDefault();
+                            setStatus("Please remove website links from your message before submitting.", true);
+                            alert("For security reasons, please remove website links from your message before submitting.");
+                            return;
+                        }
+                
+                        // Block common solicitor spam keywords
+                        const spamWords = ["seo", "backlinks", "crypto", "bitcoin", "casino", "domain authority", "rank #1"];
+                        if (spamWords.some(word => message.includes(word))) {
+                            e.preventDefault();
+                            return;
+                        }
+                
+                        // Lock the button immediately so rapid taps on mobile can't send duplicates
+                        isSubmitting = true;
+                        setStatus("Sending your message...");
+                        if (submitBtn) {
+                            submitBtn.disabled = true;
+                            submitBtn.textContent = "Sending...";
+                        }
+                
+                        // Safety fallback: re-enable if the browser cancels navigation or blocks the request
+                        setTimeout(() => {
+                            if (document.visibilityState === "visible") {
+                                resetButton();
+                            }
+                        }, 8000);
+                    });
+                
+                    // Restore button state if the visitor uses the browser Back button
+                    window.addEventListener("pageshow", resetButton);
+                });
+                </script>
             </div>
         </div>
     </section>
